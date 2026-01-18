@@ -55,8 +55,12 @@ public class RobotContainer {
     // cancelling on release.
     m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
     m_driverController.povUp().whileTrue(shooterSubsystem.set(0));
-    m_driverController.povRight().whileTrue(shooterSubsystem.set(5));
-    m_driverController.povDown().whileTrue(shooterSubsystem.set(10));
+    m_driverController.povRight().whileTrue(shooterSubsystem.set(.25));
+    m_driverController.povDown().whileTrue(shooterSubsystem.set(.5));
+    m_driverController.povLeft().whileTrue(shooterSubsystem.set(.8));
+  //   m_driverController.povRight().whileTrue(shooterSubsystem.setVelocity(RPM.of(500)));
+  //   m_driverController.povDown().whileTrue(shooterSubsystem.setVelocity(RPM.of(1000)));
+  //   m_driverController.povLeft().whileTrue(shooterSubsystem.setVelocity(RPM.of(4000)));
 
   }
 
