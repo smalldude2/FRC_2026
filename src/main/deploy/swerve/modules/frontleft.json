@@ -1,26 +1,27 @@
 {
   "location": {
-    "front": 12.35,
-    "left": 12.35
+    "front": 0,
+    "left": 0
   },
-  "absoluteEncoderOffset": 154.4,
+  "absoluteEncoderOffset": 0,
   "drive": {
     "type": "sparkmax_neo",
-    "id": 3,
+    "id": 0,
     "canbus": null
   },
   "angle": {
-    "type": "sparkmax_neo",
-    "id": 4,
+    "type": "sparkflex_neo550",
+    "id": 0,
     "canbus": null
   },
   "encoder": {
-    "type": "cancoder",
-    "id": 3,
+    "type": "none",
+    "id": 0,
     "canbus": null
   },
   "inverted": {
-    "drive": true,
-    "angle": true
-  }
+    "drive": false,
+    "angle": false
+  },
+  "absoluteEncoderInverted": false
 }

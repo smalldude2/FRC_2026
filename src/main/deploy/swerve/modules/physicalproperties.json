@@ -1,6 +1,6 @@
 {
   "optimalVoltage": 12,
-  "robotMass": 75,
+  "robotMass": 110.2311,
   "wheelGripCoefficientOfFriction": 1.19,
   "currentLimit": {
     "drive": 40,
@@ -8,12 +8,12 @@
   },
   "conversionFactors": {
     "angle": {
-      "gearRatio": 21.43,
+      "gearRatio": 0,
       "factor": 0
     },
     "drive": {
-      "diameter": 4,
-      "gearRatio": 6.75,
+      "diameter": 0,
+      "gearRatio": 0,
       "factor": 0
     }
   },

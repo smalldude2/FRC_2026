@@ -1,6 +1,6 @@
 {
   "imu": {
-    "type": "navx",
+    "type": "pigeon",
     "id": 0,
     "canbus": null
   },
@@ -8,7 +8,7 @@
   "modules": [
     "frontleft.json",
     "frontright.json",
-    "rearleft.json",
-    "rearright.json"
+    "backleft.json",
+    "backright.json"
   ]
 }
