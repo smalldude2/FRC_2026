@@ -38,18 +38,18 @@ public class ShooterSubsystem extends SubsystemBase
   
   private final SmartMotorControllerConfig motorConfig = new SmartMotorControllerConfig(this)
       .withFollowers(Pair.of(new SparkMax(10, MotorType.kBrushless), true))   
-      .withClosedLoopController(.1, 0.01, 0, RPM.of(10000), RPM.per(Second).of(60))
-      .withGearing(new MechanismGearing(GearBox.fromReductionStages(3, 4)))
+      .withClosedLoopController(.01, 0.00003, 0.01, RPM.of(6000), RPM.per(Second).of(60)) //I-zone
+      .withGearing(new MechanismGearing(GearBox.fromReductionStages(1, 1)))
       .withIdleMode(MotorMode.COAST)
       .withTelemetry("ShooterMotor", TelemetryVerbosity.HIGH)
-      .withStatorCurrentLimit(Amps.of(40))
+      .withStatorCurrentLimit(Amps.of(50))
       .withMotorInverted(true)
       .withClosedLoopRampRate(Seconds.of(0.25))
       .withOpenLoopRampRate(Seconds.of(0.25))
       // .withFeedforward(new SimpleMotorFeedforward(0, 0, 0))
       .withControlMode(ControlMode.CLOSED_LOOP);
-  private final SmartMotorController motor         = new SparkWrapper(ShooterMotor, DCMotor.getNEO(1), motorConfig);
-  private final FlyWheelConfig       shooterConfig = new FlyWheelConfig(motor)
+  private final SmartMotorController motor = new SparkWrapper(ShooterMotor, DCMotor.getNEO(1), motorConfig);
+  private final FlyWheelConfig shooterConfig = new FlyWheelConfig(motor)
       // Diameter of the flywheel.
       .withDiameter(Inches.of(4))
       // Mass of the flywheel.
