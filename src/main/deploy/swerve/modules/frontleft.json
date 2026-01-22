@@ -3,7 +3,7 @@
     "front": 10.75,
     "left": 10.75
   },
-  "absoluteEncoderOffset": 0.093506,
+  "absoluteEncoderOffset": -0.233154,
   "drive": {
     "type": "krakenx60",
     "id": 1,
@@ -20,7 +20,7 @@
     "canbus": null
   },
   "inverted": {
-    "drive": false,
+    "drive": true,
     "angle": false
   },
   "absoluteEncoderInverted": false
