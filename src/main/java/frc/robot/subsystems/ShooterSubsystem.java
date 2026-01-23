@@ -13,6 +13,7 @@ import com.revrobotics.spark.SparkMax;
 import edu.wpi.first.math.Pair;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -32,70 +33,99 @@ import yams.motorcontrollers.SmartMotorControllerConfig.MotorMode;
 import yams.motorcontrollers.SmartMotorControllerConfig.TelemetryVerbosity;
 import yams.motorcontrollers.local.SparkWrapper;
 
-public class ShooterSubsystem extends SubsystemBase
-{
-  private final SparkMax ShooterMotor = new SparkMax(9, MotorType.kBrushless);
-  
-  private final SmartMotorControllerConfig motorConfig = new SmartMotorControllerConfig(this)
-      .withFollowers(Pair.of(new SparkMax(10, MotorType.kBrushless), true))   
-      .withClosedLoopController(.01, 0.00003, 0.01, RPM.of(6000), RPM.per(Second).of(60)) //I-zone
-      .withGearing(new MechanismGearing(GearBox.fromReductionStages(1, 1)))
+public class ShooterSubsystem extends SubsystemBase {
+  private final String SYSTEM_NAME = "FlywheelShooter";
+
+  private final AngularVelocity SPEED_LOW = RPM.of(500);
+  private final AngularVelocity SPEED_MID = RPM.of(1000);
+  private final AngularVelocity SPEED_HIGH = RPM.of(4000);
+
+  private final int FLYWHEEL_CANBUS_ID = 9;
+  private final int FOLLOW_FLYWHEEL_CANBUS_ID = 10;
+
+  // Gearbox reduction stages are temporarily 1:1 until the gearbox is implemented.
+  private final double FLYWHEEL_GEAR_RATIO = 1;
+
+  private final double FLYWHEEL_PID_KP = 0.01;
+  private final double FLYWHEEL_PID_KI = 0.00003;
+  private final double FLYWHEEL_PID_KD = 0.01;
+
+  private final AngularVelocity FLYWHEEL_MAX_ANGULAR_VELOCITY = RPM.of(6000);
+  private final AngularAcceleration FLYWHEEL_MAX_ANGULAR_ACCELERATION = RPM.per(Second).of(60);
+
+  private final SparkMax flywheelMotor = new SparkMax(FLYWHEEL_CANBUS_ID, MotorType.kBrushless);
+
+  private final SmartMotorControllerConfig flywheelMotorConfig = new SmartMotorControllerConfig(this)
+      .withFollowers(Pair.of(new SparkMax(FOLLOW_FLYWHEEL_CANBUS_ID, MotorType.kBrushless), true))
+      .withClosedLoopController(FLYWHEEL_PID_KD, 
+                                FLYWHEEL_PID_KI,
+                                FLYWHEEL_PID_KP,
+                                FLYWHEEL_MAX_ANGULAR_VELOCITY,
+                                FLYWHEEL_MAX_ANGULAR_ACCELERATION) // I-zone
+      .withGearing(new MechanismGearing(GearBox.fromReductionStages(FLYWHEEL_GEAR_RATIO, FLYWHEEL_GEAR_RATIO)))
       .withIdleMode(MotorMode.COAST)
-      .withTelemetry("ShooterMotor", TelemetryVerbosity.HIGH)
+      .withTelemetry(SYSTEM_NAME, TelemetryVerbosity.HIGH)
       .withStatorCurrentLimit(Amps.of(50))
       .withMotorInverted(true)
       .withClosedLoopRampRate(Seconds.of(0.25))
       .withOpenLoopRampRate(Seconds.of(0.25))
       // .withFeedforward(new SimpleMotorFeedforward(0, 0, 0))
       .withControlMode(ControlMode.CLOSED_LOOP);
-  private final SmartMotorController motor = new SparkWrapper(ShooterMotor, DCMotor.getNEO(1), motorConfig);
-  private final FlyWheelConfig shooterConfig = new FlyWheelConfig(motor)
+
+  private final SmartMotorController smartFlywheelMotor =
+    new SparkWrapper(flywheelMotor, DCMotor.getNEO(1), flywheelMotorConfig);
+
+  private final FlyWheelConfig flywheelMechanismConfig =
+    new FlyWheelConfig(smartFlywheelMotor)
       // Diameter of the flywheel.
       .withDiameter(Inches.of(4))
       // Mass of the flywheel.
       .withMass(Pounds.of(1))
       .withTelemetry("ShooterMech", TelemetryVerbosity.HIGH);
-  private final FlyWheel  shooter  = new FlyWheel(shooterConfig);
 
-  public ShooterSubsystem() {}
+  private final FlyWheel flywheelMechanism = new FlyWheel(flywheelMechanismConfig);
 
-  /**
-   * Gets the current velocity of the shooter.
-   *
-   * @return FlyWheel velocity.
-   */
-  public AngularVelocity getVelocity() {return shooter.getSpeed();}
+  public ShooterSubsystem() {
+            setName(SYSTEM_NAME);
+  }
 
   /**
-   * Set the shooter velocity.
-   *
-   * @param speed Speed to set.
-   * @return {@link edu.wpi.first.wpilibj2.command.RunCommand}
+   * Command to disable the shooter flywheel mechanism.
+   * 
+   * @return Command
    */
-  public Command setVelocity(AngularVelocity speed) {return shooter.setSpeed(speed);}
-
+  public Command cmdDisableShooter() { return flywheelMechanism.set(0); }
   /**
-   * Set the dutycycle of the shooter.
-   *
-   * @param dutyCycle DutyCycle to set.
-   * @return {@link edu.wpi.first.wpilibj2.command.RunCommand}
+   * Command to set the shooter flywheel mechanism velocity to SPEED_LOW
+   * 
+   * @return Command
    */
-  public Command set(double dutyCycle) {return shooter.set(dutyCycle);}
-
-  public Command setVelocity(Supplier<AngularVelocity> speed) {return shooter.setSpeed(speed);}
-
-  public Command setDutyCycle(Supplier<Double> dutyCycle) {return shooter.set(dutyCycle);}
+  public Command cmdSetShooterSpeedLow() { return flywheelMechanism.setSpeed(SPEED_LOW); }
+  /**
+   * Command to set the shooter flywheel mechanism velocity to SPEED_MID
+   * 
+   * @return Command
+   */
+  public Command cmdSetShooterSpeedMedium() { return flywheelMechanism.setSpeed(SPEED_MID); }
+  /**
+   * Command to set the shooter flywheel mechanism velocity to SPEED_HIGH
+   * 
+   * @return Command
+   */
+  public Command cmdSetShooterSpeedHigh() { return flywheelMechanism.setSpeed(SPEED_HIGH); }
 
   @Override
-  public void simulationPeriodic()
-  {
-    shooter.simIterate();
+  public void simulationPeriodic() {
+    flywheelMechanism.simIterate();
   }
 
   @Override
-  public void periodic()
-  {
-    shooter.updateTelemetry();
-    SmartDashboard.putNumber("Velocity s", getVelocity().in(RPM)) ;
+  public void periodic() {
+    flywheelMechanism.updateTelemetry();
+    updateSmartDashboard();
+  }
+
+  private void updateSmartDashboard() {
+    SmartDashboard.putNumber(getName() + " Velocity(s)", flywheelMechanism.getSpeed().in(RPM));
   }
 }
