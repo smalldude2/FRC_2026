@@ -8,12 +8,12 @@
   },
   "conversionFactors": {
     "angle": {
-      "gearRatio": 6.75,
+      "gearRatio": 18.75,
       "factor": 0
     },
     "drive": {
       "diameter": 4,
-      "gearRatio": 15,
+      "gearRatio": 5.9,
       "factor": 0
     }
   },
