@@ -46,7 +46,7 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
  * subsystems, commands, and trigger mappings) should be declared here.
  */
 public class RobotContainer {
-  private final ShooterSubsystem shooterSubsystem = new ShooterSubsystem();
+  private ShooterSubsystem shooterSubsystem;
   private final SwerveSubsystem drivebase = new SwerveSubsystem();
   private final ExampleSubsystem exampleSubsystem = new ExampleSubsystem();
   private final PDH pdh = new PDH();
@@ -58,6 +58,7 @@ public class RobotContainer {
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
 
   public RobotContainer() {
+    // shooterSubsystem = new ShooterSubsystem();
     configureAutoChooser();
     configureBindings();
     drivebase.setDefaultCommand(driveFieldOrienteCommand);
@@ -154,6 +155,7 @@ public class RobotContainer {
                   .andThen(drivebase.driveToPose(new Pose2d(new Translation2d(1.2, 1.2), Rotation2d.fromDegrees(0))))
                   .andThen(myLogf("Turn to 0 degrees"))))); // Run for 3 seconds;
 
+    if (shooterSubsystem != null) {
       m_driverController.povUp().whileTrue(shooterSubsystem.cmdDisableShooter());
 
       m_driverController.povRight().whileTrue(shooterSubsystem.cmdSetShooterSpeedLow());
@@ -161,6 +163,7 @@ public class RobotContainer {
       m_driverController.povDown().whileTrue(shooterSubsystem.cmdSetShooterSpeedMedium());
 
       m_driverController.povLeft().whileTrue(shooterSubsystem.cmdSetShooterSpeedHigh());
+    }
   }
 
   /**
