@@ -66,16 +66,15 @@ public class RobotContainer {
   }
 
   SwerveInputStream driveAngularVelocity = SwerveInputStream.of(drivebase.getSwerveDrive(),
-      () -> m_driverController.getLeftY() * 1,
-      () -> m_driverController.getLeftX() * 1)
-      // .withControllerRotationAxis(this::getDriveXInverted)
-      .withControllerRotationAxis(m_driverController::getRightX)
+      () -> m_driverController.getLeftY() * -1,
+      () -> m_driverController.getLeftX() * -1)
+      .withControllerRotationAxis(this::getDriveXInverted)
       .deadband(DriveConstants.DEADBAND)
       .scaleTranslation(0.8)
       .allianceRelativeControl(true);
 
   SwerveInputStream driveDirectAngle = driveAngularVelocity.copy().withControllerHeadingAxis(m_driverController::getRightX,
-      m_driverController::getRightY)
+      (m_driverController::getRightY))
       .headingWhile(true);
 
   Command driveFieldOrienteCommand = drivebase.driveFieldOriented(driveDirectAngle);
@@ -199,5 +198,9 @@ public class RobotContainer {
 
   public Command myLogf(String pattern, Object... args) {
     return new InstantCommand(() -> logf(pattern, args));
+  }
+
+  double getDriveXInverted() {
+    return - m_driverController.getRightX();
   }
 }
