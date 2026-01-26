@@ -9,7 +9,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Robot;
-import frc.robot.subsystems.SwerveSubsystem;
+import frc.robot.subsystems.Drive.SwerveSubsystem;
 import frc.robot.utilities.Timeout;
 
 public class DriveXMetersAtYDegrees extends Command {
