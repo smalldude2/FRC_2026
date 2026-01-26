@@ -15,11 +15,11 @@ import frc.robot.commands.DriveXMetersAtYDegrees;
 import frc.robot.commands.ExampleCommand;
 import frc.robot.commands.MyDriveToPose;
 import frc.robot.commands.ShowAllTags;
-import frc.robot.subsystems.DriveConstants;
 import frc.robot.subsystems.ExampleSubsystem;
 import frc.robot.subsystems.PDH;
-import frc.robot.subsystems.SwerveSubsystem;
-import frc.robot.subsystems.VisionSubsystem;
+import frc.robot.subsystems.Drive.DriveConstants;
+import frc.robot.subsystems.Drive.SwerveSubsystem;
+import frc.robot.subsystems.Vision.VisionSubsystem;
 import swervelib.SwerveInputStream;
 
 import com.pathplanner.lib.auto.AutoBuilder;

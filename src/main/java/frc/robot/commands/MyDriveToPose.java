@@ -13,7 +13,7 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Robot;
-import frc.robot.subsystems.SwerveSubsystem;
+import frc.robot.subsystems.Drive.SwerveSubsystem;
 import frc.robot.utilities.Timeout;
 
 public class MyDriveToPose extends Command {
