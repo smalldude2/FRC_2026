@@ -17,6 +17,7 @@ import frc.robot.commands.MyDriveToPose;
 import frc.robot.commands.ShowAllTags;
 import frc.robot.subsystems.DriveConstants;
 import frc.robot.subsystems.ExampleSubsystem;
+import frc.robot.subsystems.PDH;
 import frc.robot.subsystems.SwerveSubsystem;
 import frc.robot.subsystems.VisionSubsystem;
 import swervelib.SwerveInputStream;
@@ -48,6 +49,7 @@ public class RobotContainer {
   // The robot's subsystems and commands are defined here...
   private final ExampleSubsystem m_exampleSubsystem = new ExampleSubsystem();
   private final SwerveSubsystem drivebase = new SwerveSubsystem();
+  private final PDH pdh = new PDH();
   //private final VisionSubsystem m_visionSubsystem = new VisionSubsystem();
 
   private SendableChooser<Command> autoChooser = new SendableChooser<>();
