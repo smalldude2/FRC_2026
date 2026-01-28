@@ -9,7 +9,6 @@ import static edu.wpi.first.units.Units.Seconds;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
-
 import edu.wpi.first.math.Pair;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.AngularAcceleration;
@@ -50,64 +49,80 @@ public class ShooterSubsystem extends SubsystemBase {
 
   private final SparkMax flywheelMotor = new SparkMax(FLYWHEEL_CANBUS_ID, MotorType.kBrushless);
 
-  private final SmartMotorControllerConfig flywheelMotorConfig = new SmartMotorControllerConfig(this)
-      .withFollowers(Pair.of(new SparkMax(FOLLOW_FLYWHEEL_CANBUS_ID, MotorType.kBrushless), true))
-      .withClosedLoopController(FLYWHEEL_PID_KD, 
-                                FLYWHEEL_PID_KI,
-                                FLYWHEEL_PID_KP,
-                                FLYWHEEL_MAX_ANGULAR_VELOCITY,
-                                FLYWHEEL_MAX_ANGULAR_ACCELERATION) // I-zone
-      .withGearing(new MechanismGearing(GearBox.fromReductionStages(FLYWHEEL_GEAR_RATIO, FLYWHEEL_GEAR_RATIO)))
-      .withIdleMode(MotorMode.COAST)
-      .withTelemetry(SYSTEM_NAME, TelemetryVerbosity.HIGH)
-      .withStatorCurrentLimit(Amps.of(50))
-      .withMotorInverted(true)
-      .withClosedLoopRampRate(Seconds.of(0.25))
-      .withOpenLoopRampRate(Seconds.of(0.25))
-      // .withFeedforward(new SimpleMotorFeedforward(0, 0, 0))
-      .withControlMode(ControlMode.CLOSED_LOOP);
+  private final SmartMotorControllerConfig flywheelMotorConfig =
+      new SmartMotorControllerConfig(this)
+          .withFollowers(
+              Pair.of(new SparkMax(FOLLOW_FLYWHEEL_CANBUS_ID, MotorType.kBrushless), true))
+          .withClosedLoopController(
+              FLYWHEEL_PID_KD,
+              FLYWHEEL_PID_KI,
+              FLYWHEEL_PID_KP,
+              FLYWHEEL_MAX_ANGULAR_VELOCITY,
+              FLYWHEEL_MAX_ANGULAR_ACCELERATION) // I-zone
+          .withGearing(
+              new MechanismGearing(
+                  GearBox.fromReductionStages(FLYWHEEL_GEAR_RATIO, FLYWHEEL_GEAR_RATIO)))
+          .withIdleMode(MotorMode.COAST)
+          .withTelemetry(SYSTEM_NAME, TelemetryVerbosity.HIGH)
+          .withStatorCurrentLimit(Amps.of(50))
+          .withMotorInverted(true)
+          .withClosedLoopRampRate(Seconds.of(0.25))
+          .withOpenLoopRampRate(Seconds.of(0.25))
+          // .withFeedforward(new SimpleMotorFeedforward(0, 0, 0))
+          .withControlMode(ControlMode.CLOSED_LOOP);
 
   private final SmartMotorController smartFlywheelMotor =
-    new SparkWrapper(flywheelMotor, DCMotor.getNEO(1), flywheelMotorConfig);
+      new SparkWrapper(flywheelMotor, DCMotor.getNEO(1), flywheelMotorConfig);
 
   private final FlyWheelConfig flywheelMechanismConfig =
-    new FlyWheelConfig(smartFlywheelMotor)
-      // Diameter of the flywheel.
-      .withDiameter(Inches.of(4))
-      // Mass of the flywheel.
-      .withMass(Pounds.of(1))
-      .withTelemetry("ShooterMech", TelemetryVerbosity.HIGH);
+      new FlyWheelConfig(smartFlywheelMotor)
+          // Diameter of the flywheel.
+          .withDiameter(Inches.of(4))
+          // Mass of the flywheel.
+          .withMass(Pounds.of(1))
+          .withTelemetry("ShooterMech", TelemetryVerbosity.HIGH);
 
   private final FlyWheel flywheelMechanism = new FlyWheel(flywheelMechanismConfig);
 
   public ShooterSubsystem() {
-            setName(SYSTEM_NAME);
+    setName(SYSTEM_NAME);
   }
 
   /**
    * Command to disable the shooter flywheel mechanism.
-   * 
+   *
    * @return Command
    */
-  public Command cmdDisableShooter() { return flywheelMechanism.set(0); }
+  public Command cmdDisableShooter() {
+    return flywheelMechanism.set(0);
+  }
+
   /**
    * Command to set the shooter flywheel mechanism velocity to SPEED_LOW
-   * 
+   *
    * @return Command
    */
-  public Command cmdSetShooterSpeedLow() { return flywheelMechanism.setSpeed(SPEED_LOW); }
+  public Command cmdSetShooterSpeedLow() {
+    return flywheelMechanism.setSpeed(SPEED_LOW);
+  }
+
   /**
    * Command to set the shooter flywheel mechanism velocity to SPEED_MID
-   * 
+   *
    * @return Command
    */
-  public Command cmdSetShooterSpeedMedium() { return flywheelMechanism.setSpeed(SPEED_MID); }
+  public Command cmdSetShooterSpeedMedium() {
+    return flywheelMechanism.setSpeed(SPEED_MID);
+  }
+
   /**
    * Command to set the shooter flywheel mechanism velocity to SPEED_HIGH
-   * 
+   *
    * @return Command
    */
-  public Command cmdSetShooterSpeedHigh() { return flywheelMechanism.setSpeed(SPEED_HIGH); }
+  public Command cmdSetShooterSpeedHigh() {
+    return flywheelMechanism.setSpeed(SPEED_HIGH);
+  }
 
   @Override
   public void simulationPeriodic() {

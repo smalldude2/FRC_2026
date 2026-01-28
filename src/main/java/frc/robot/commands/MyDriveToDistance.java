@@ -20,7 +20,7 @@ public class MyDriveToDistance extends Command {
   private SwerveSubsystem swerve;
   private Pose2d startingPose;
   private double dist = 0.0;
-  private PIDController   controller;
+  private PIDController controller;
 
   public MyDriveToDistance(SwerveSubsystem swerve, double distanceMeters, double speedMps) {
     this.distanceMeters = distanceMeters;
@@ -28,18 +28,18 @@ public class MyDriveToDistance extends Command {
     this.angleDegrees = 0.0;
     this.swerve = swerve;
     addRequirements(this.swerve);
-
   }
 
   @Override
   public void initialize() {
-    logf("Starting Drive Dist:%.2f meters Speed:%.2f m/s angle:%.2f", distanceMeters,
-        speedMPS, angleDegrees);
+    logf(
+        "Starting Drive Dist:%.2f meters Speed:%.2f m/s angle:%.2f",
+        distanceMeters, speedMPS, angleDegrees);
     timer.setTimeout(5.0);
     // Get the current robot pose
-    //swerve.resetOdometry(new Pose2d(swerve.getPose().getTranslation(), new Rotation2d()));
-    //swerve.driveFieldOriented(new ChassisSpeeds(speedMPS, 0, 0));
-    //swerve.drive(new ChassisSpeeds(speedMPS, 0, 0));
+    // swerve.resetOdometry(new Pose2d(swerve.getPose().getTranslation(), new Rotation2d()));
+    // swerve.driveFieldOriented(new ChassisSpeeds(speedMPS, 0, 0));
+    // swerve.drive(new ChassisSpeeds(speedMPS, 0, 0));
     startingPose = swerve.getPose();
     controller = new PIDController(4.0, 0.0, 0.0);
     controller.setTolerance(.1);
@@ -48,19 +48,19 @@ public class MyDriveToDistance extends Command {
 
   @Override
   public void execute() {
-   
+
     dist = startingPose.getTranslation().getDistance(swerve.getPose().getTranslation());
-    double translationVal = MathUtil.clamp(controller.calculate(dist, 1), -0.5,
-                                           0.5);
+    double translationVal = MathUtil.clamp(controller.calculate(dist, 1), -0.5, 0.5);
     logf("Dist:%.3f speed:%.3f Tolerance: %b", dist, translationVal, controller.atSetpoint());
     swerve.drive(new Translation2d(translationVal, 0.0), 0.0, true);
   }
 
   @Override
   public boolean isFinished() {
-    // Measure distance traveled from wherever we started th    dist = startingPose.getTranslation().getDistance(swerve.getPose().getTranslation());e command
+    // Measure distance traveled from wherever we started th    dist =
+    // startingPose.getTranslation().getDistance(swerve.getPose().getTranslation());e command
     dist = startingPose.getTranslation().getDistance(swerve.getPose().getTranslation());
-    if(Robot.getCount() % 10 == 0) {
+    if (Robot.getCount() % 10 == 0) {
       logf("Drive dist: %.2f / %.2f ", dist, distanceMeters);
     }
     return dist >= distanceMeters || timer.isTimedOut();
