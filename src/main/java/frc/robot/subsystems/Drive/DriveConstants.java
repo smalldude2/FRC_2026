@@ -7,5 +7,5 @@ public class DriveConstants {
   ; // meters per second
   public static final double MAX_ANGULAR_VELOCITY = Math.PI; // radians per second
 
-  public static final double DEADBAND = 0.05;
+  public static final double DEADBAND = 0.08;
 }

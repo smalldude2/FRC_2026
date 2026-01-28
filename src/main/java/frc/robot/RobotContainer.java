@@ -31,11 +31,11 @@ import frc.robot.commands.ShowAllTags;
 import frc.robot.subsystems.Drive.DriveConstants;
 import frc.robot.subsystems.Drive.SwerveSubsystem;
 import frc.robot.subsystems.Power.PowerHub;
+import frc.robot.subsystems.Shooter.ShooterSubsystem;
 import swervelib.SwerveInputStream;
 
 public class RobotContainer {
-  // TODO: Why is this disabled? Figure out and fix.
-  // private final ShooterSubsystem m_shooterSubsystem = new ShooterSubsystem();
+  private ShooterSubsystem m_shooterSubsystem;
   private final SwerveSubsystem m_drivebase = new SwerveSubsystem();
   private final PowerHub m_powerHub = new PowerHub();
   // TODO: Verify this works properly.
@@ -59,7 +59,7 @@ public class RobotContainer {
   SwerveInputStream driveDirectAngle =
       driveAngularVelocity
           .copy()
-          .withControllerHeadingAxis(m_driverController::getRightX, (m_driverController::getRightY))
+          .withControllerHeadingAxis(this::getDriveXInverted, m_driverController::getRightY)
           .headingWhile(true);
 
   Command driveFieldOrienteCommand = m_drivebase.driveFieldOriented(driveDirectAngle);
@@ -70,6 +70,7 @@ public class RobotContainer {
   // drivebase.driveFieldOriented(driveAngularVelocity);
 
   public RobotContainer() {
+    // m_shooterSubsystem = new ShooterSubsystem();
     configureAutoChooser();
     configureBindings();
     m_drivebase.setDefaultCommand(driveFieldOrienteCommand);
@@ -138,58 +139,62 @@ public class RobotContainer {
 
     // m_driverController.y().onTrue(getAutonomousCommand("AllReef", false));
     // povUp move to Tag 18 the back to 1.2,1.2
-    m_driverController
-        .povUp()
-        .onTrue(
-            m_drivebase
-                .driveToPose(new Pose2d(new Translation2d(2.97, 4.025), Rotation2d.fromDegrees(0)))
-                .andThen(new WaitCommand(2))
-                .andThen(
-                    m_drivebase
-                        .driveToPose(
-                            new Pose2d(new Translation2d(1.2, 1.2), Rotation2d.fromDegrees(45)))
-                        .andThen(
-                            new InstantCommand(() -> logf("Translation to 1.2,1.2 complete")))));
-    m_driverController
-        .povRight()
-        .onTrue(new InstantCommand(() -> logf("%s", m_autonomousChooser.getSelected().getName())));
-    m_driverController
-        .povRight()
-        .onTrue(new InstantCommand(() -> m_autonomousChooser.getSelected().schedule()));
-    // driverXbox.povDown().whileTrue(new DriveToAprilTag(drivebase, camera, 17));
-    // driverXbox.povDown().whileTrue(
-    // new DriveToTag(drivebase, 0));
-    // new DriveToTag(drivebase, 0).andThen(new InstantCommand(() -> logf("Drive to
-    // nearest tag complete"))));
-    m_driverController
-        .povDown()
-        .onTrue(
-            new MyDriveToPose(
-                m_drivebase,
-                new Pose2d(new Translation2d(2.97, 4.025), Rotation2d.fromDegrees(0))));
-    m_driverController.povLeft().whileTrue(m_drivebase.driveToDistanceCommand(4, 5));
-    m_driverController
-        .leftBumper()
-        .whileTrue(
-            myLogf("Turn to 45 degrees")
-                .andThen(
-                    m_drivebase
-                        .driveToPose(
-                            new Pose2d(new Translation2d(1.2, 1.2), Rotation2d.fromDegrees(45)))
-                        .andThen(
-                            new WaitCommand(3)
-                                .andThen(
-                                    m_drivebase.driveToPose(
-                                        new Pose2d(
-                                            new Translation2d(1.2, 1.2),
-                                            Rotation2d.fromDegrees(0))))
-                                .andThen(myLogf("Turn to 0 degrees"))))); // Run for 3 seconds;
 
-    // TODO: When shooter is fixed, this can be re-enabled.
-    // m_driverController.povUp().whileTrue(m_shooterSubsystem.cmdDisableShooter());
-    // m_driverController.povRight().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedLow());
-    // m_driverController.povDown().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedMedium());
-    // m_driverController.povLeft().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedHigh());
+    if (m_shooterSubsystem == null) {
+      m_driverController
+          .povUp()
+          .onTrue(
+              m_drivebase
+                  .driveToPose(
+                      new Pose2d(new Translation2d(2.97, 4.025), Rotation2d.fromDegrees(0)))
+                  .andThen(new WaitCommand(2))
+                  .andThen(
+                      m_drivebase
+                          .driveToPose(
+                              new Pose2d(new Translation2d(1.2, 1.2), Rotation2d.fromDegrees(45)))
+                          .andThen(
+                              new InstantCommand(() -> logf("Translation to 1.2,1.2 complete")))));
+      m_driverController
+          .povRight()
+          .onTrue(
+              new InstantCommand(() -> logf("%s", m_autonomousChooser.getSelected().getName())));
+      m_driverController
+          .povRight()
+          .onTrue(new InstantCommand(() -> m_autonomousChooser.getSelected().schedule()));
+      // driverXbox.povDown().whileTrue(new DriveToAprilTag(drivebase, camera, 17));
+      // driverXbox.povDown().whileTrue(
+      // new DriveToTag(drivebase, 0));
+      // new DriveToTag(drivebase, 0).andThen(new InstantCommand(() -> logf("Drive to
+      // nearest tag complete"))));
+      m_driverController
+          .povDown()
+          .onTrue(
+              new MyDriveToPose(
+                  m_drivebase,
+                  new Pose2d(new Translation2d(2.97, 4.025), Rotation2d.fromDegrees(0))));
+      m_driverController.povLeft().whileTrue(m_drivebase.driveToDistanceCommand(4, 5));
+      m_driverController
+          .leftBumper()
+          .whileTrue(
+              myLogf("Turn to 45 degrees")
+                  .andThen(
+                      m_drivebase
+                          .driveToPose(
+                              new Pose2d(new Translation2d(1.2, 1.2), Rotation2d.fromDegrees(45)))
+                          .andThen(
+                              new WaitCommand(3)
+                                  .andThen(
+                                      m_drivebase.driveToPose(
+                                          new Pose2d(
+                                              new Translation2d(1.2, 1.2),
+                                              Rotation2d.fromDegrees(0))))
+                                  .andThen(myLogf("Turn to 0 degrees"))))); // Run for 3 seconds;
+    } else {
+      m_driverController.povUp().whileTrue(m_shooterSubsystem.cmdDisableShooter());
+      m_driverController.povRight().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedLow());
+      m_driverController.povDown().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedMedium());
+      m_driverController.povLeft().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedHigh());
+    }
   }
 
   /**
