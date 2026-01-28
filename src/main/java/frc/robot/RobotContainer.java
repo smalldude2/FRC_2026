@@ -31,11 +31,11 @@ import frc.robot.commands.ShowAllTags;
 import frc.robot.subsystems.Drive.DriveConstants;
 import frc.robot.subsystems.Drive.SwerveSubsystem;
 import frc.robot.subsystems.Power.PowerHub;
+import frc.robot.subsystems.Shooter.ShooterSubsystem;
 import swervelib.SwerveInputStream;
 
 public class RobotContainer {
-  // TODO: Why is this disabled? Figure out and fix.
-  // private final ShooterSubsystem m_shooterSubsystem = new ShooterSubsystem();
+  private ShooterSubsystem m_shooterSubsystem;
   private final SwerveSubsystem m_drivebase = new SwerveSubsystem();
   private final PowerHub m_powerHub = new PowerHub();
   // TODO: Verify this works properly.
@@ -59,7 +59,7 @@ public class RobotContainer {
   SwerveInputStream driveDirectAngle =
       driveAngularVelocity
           .copy()
-          .withControllerHeadingAxis(m_driverController::getRightX, (m_driverController::getRightY))
+          .withControllerHeadingAxis(this::getDriveXInverted, m_driverController::getRightY)
           .headingWhile(true);
 
   Command driveFieldOrienteCommand = m_drivebase.driveFieldOriented(driveDirectAngle);
@@ -70,6 +70,7 @@ public class RobotContainer {
   // drivebase.driveFieldOriented(driveAngularVelocity);
 
   public RobotContainer() {
+    // m_shooterSubsystem = new ShooterSubsystem();
     configureAutoChooser();
     configureBindings();
     m_drivebase.setDefaultCommand(driveFieldOrienteCommand);
@@ -138,6 +139,8 @@ public class RobotContainer {
 
     // m_driverController.y().onTrue(getAutonomousCommand("AllReef", false));
     // povUp move to Tag 18 the back to 1.2,1.2
+
+    if (m_shooterSubsystem == null) {
     m_driverController
         .povUp()
         .onTrue(
@@ -184,12 +187,12 @@ public class RobotContainer {
                                             new Translation2d(1.2, 1.2),
                                             Rotation2d.fromDegrees(0))))
                                 .andThen(myLogf("Turn to 0 degrees"))))); // Run for 3 seconds;
-
-    // TODO: When shooter is fixed, this can be re-enabled.
-    // m_driverController.povUp().whileTrue(m_shooterSubsystem.cmdDisableShooter());
-    // m_driverController.povRight().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedLow());
-    // m_driverController.povDown().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedMedium());
-    // m_driverController.povLeft().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedHigh());
+    } else {
+      m_driverController.povUp().whileTrue(m_shooterSubsystem.cmdDisableShooter());
+      m_driverController.povRight().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedLow());
+      m_driverController.povDown().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedMedium());
+      m_driverController.povLeft().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedHigh());
+    }
   }
 
   /**
