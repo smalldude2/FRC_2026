@@ -60,7 +60,7 @@ public class MyDriveToDistance extends Command {
   public boolean isFinished() {
     // Measure distance traveled from wherever we started th    dist = startingPose.getTranslation().getDistance(swerve.getPose().getTranslation());e command
     dist = startingPose.getTranslation().getDistance(swerve.getPose().getTranslation());
-    if(Robot.count % 10 == 0) {
+    if(Robot.getCount() % 10 == 0) {
       logf("Drive dist: %.2f / %.2f ", dist, distanceMeters);
     }
     return dist >= distanceMeters || timer.isTimedOut();

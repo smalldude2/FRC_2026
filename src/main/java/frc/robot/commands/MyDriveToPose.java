@@ -119,7 +119,7 @@ public class MyDriveToPose extends Command {
         if (Math.abs(goalRot - currentRot) > Units.degreesToRadians(.5)) {
             rotSpeed = thetaController.calculate(currentRot, goalRot) * rotFF;
         }
-        if (Robot.count % 5 == 1) {
+        if (Robot.getCount() % 5 == 0) {
             logf("DriveToPose xSpeed:%.2f ySpeed:%.2f err:%.2f rot pos:%.2f sp:%.2f err:%.2f", xSpeed, ySpeed,
                     transError.getNorm(), currentPose.getRotation().getDegrees(), rotSpeed, rotError.getDegrees());
         }

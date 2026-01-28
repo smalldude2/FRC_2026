@@ -70,7 +70,7 @@ public class DriveXMetersAtYDegrees extends Command {
     @Override
     public void execute() {
         dist = startingPose.getTranslation().getDistance(swerve.getPose().getTranslation());
-        if (Robot.count % 5 == 0) {
+        if (Robot.getCount() % 5 == 0) {
             logf("Distance traveled:%.3f pose:%s",
                     dist, swerve.getPose().getTranslation().toString());
         }
