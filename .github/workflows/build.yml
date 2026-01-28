@@ -1,0 +1,37 @@
+# See https://docs.wpilib.org/en/stable/docs/software/advanced-gradlerio/robot-code-ci.html
+# for more information on setting up GitHub Actions for FRC robot code.
+name: Robot Code Verification
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-22.04
+    # This grabs the WPILib docker container
+    container: wpilib/roborio-cross-ubuntu:2025-22.04
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+    # setup Java
+    - uses: actions/setup-java@v4
+      with:
+        distribution: 'zulu'
+        java-version: 17
+    # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+    - uses: actions/checkout@v4
+    # Declares the repository safe and not under dubious ownership.
+    - name: Add repository to git safe directories
+      run: git config --global --add safe.directory $GITHUB_WORKSPACE
+    # Grant execute permission for gradlew
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+    # Runs a single command using the runners shell
+    - name: Check formatting
+      run: ./gradlew spotlessCheck
+    - name: Compile robot code
+      run: ./gradlew build
+    - name: Run tests on robot code
+      run: ./gradlew test
