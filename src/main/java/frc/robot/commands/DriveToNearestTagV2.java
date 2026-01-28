@@ -99,7 +99,7 @@ public class DriveToNearestTagV2 extends Command {
         transError = nearestPose.relativeTo(currentPose).getTranslation();
         rotError = nearestPose.getRotation().minus(currentPose.getRotation());
 
-        if (Robot.count % 20 == 10) {
+        if (Robot.getCount() % 20 == 0) {
             logf("Pose: %s trans err:%.3f rot err:%.3f", currentPose.toString(), transError.getNorm(),
                     rotError.getDegrees());
         }
