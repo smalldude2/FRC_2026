@@ -2,8 +2,6 @@ package frc.robot.commands;
 
 import static frc.robot.utilities.Util.logf;
 
-import java.util.Optional;
-
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -15,6 +13,7 @@ import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.Drive.SwerveSubsystem;
+import java.util.Optional;
 
 public class DriveToTag extends Command {
   int tag;
@@ -24,11 +23,11 @@ public class DriveToTag extends Command {
   SwerveSubsystem swerve;
   int myCount = 0;
 
-  StructPublisher<Pose2d> publisher = NetworkTableInstance.getDefault()
-      .getStructTopic("MyPose", Pose2d.struct).publish();
+  StructPublisher<Pose2d> publisher =
+      NetworkTableInstance.getDefault().getStructTopic("MyPose", Pose2d.struct).publish();
 
-  StructArrayPublisher<Pose2d> arrayPublisher = NetworkTableInstance.getDefault()
-      .getStructArrayTopic("MyPoseArray", Pose2d.struct).publish();
+  StructArrayPublisher<Pose2d> arrayPublisher =
+      NetworkTableInstance.getDefault().getStructArrayTopic("MyPoseArray", Pose2d.struct).publish();
 
   // tag -- > 0 drive to that tag, 0 - drive to visible tag,
   public DriveToTag(SwerveSubsystem swerve, int driveToTag) {
@@ -38,8 +37,10 @@ public class DriveToTag extends Command {
 
     try {
       // Load the default field layout (2025 FRC field)
-      fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeAndyMark); // Or kDefaultField for the
-                                                                                          // current season
+      fieldLayout =
+          AprilTagFieldLayout.loadField(
+              AprilTagFields.k2025ReefscapeAndyMark); // Or kDefaultField for the
+      // current season
     } catch (Exception e) {
       // Handle error: e.g., log or use a fallback layout
       fieldLayout = null;
@@ -61,14 +62,16 @@ public class DriveToTag extends Command {
     if (tagPoseOpt.isPresent()) {
       Pose3d tagPose = tagPoseOpt.get();
       Pose2d p2 = tagPose.toPose2d();
-      Transform2d backTransform = new Transform2d(
-          new Translation2d(.25, -.2),
-          new edu.wpi.first.math.geometry.Rotation2d(Math.PI - .3) // 180 degreeo rotation
-      );
-      backTransform = new Transform2d(
-          new Translation2d(0, 0),
-          new edu.wpi.first.math.geometry.Rotation2d(Math.PI) // 180 degreeo rotation
-      );
+      Transform2d backTransform =
+          new Transform2d(
+              new Translation2d(.25, -.2),
+              new edu.wpi.first.math.geometry.Rotation2d(Math.PI - .3) // 180 degreeo rotation
+              );
+      backTransform =
+          new Transform2d(
+              new Translation2d(0, 0),
+              new edu.wpi.first.math.geometry.Rotation2d(Math.PI) // 180 degreeo rotation
+              );
       newPose = p2.transformBy(backTransform);
       logf("Drive to Tag %d pose:%s ", tag, newPose.toString());
       publisher.set(p2);
@@ -80,12 +83,12 @@ public class DriveToTag extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-      myCount--;
-      if (myCount < 0) {
-        logf("Timeout before reaching tag");
-        finished = true;
-      }
-      swerve.driveToPose(newPose).schedule();
+    myCount--;
+    if (myCount < 0) {
+      logf("Timeout before reaching tag");
+      finished = true;
+    }
+    swerve.driveToPose(newPose).schedule();
     //  if (useLimelight) {
     //   // This must be redone i.e. update robot pose with limelight
     //   // PoseEstimate pe =
@@ -105,8 +108,8 @@ public class DriveToTag extends Command {
     //     finished = true;
     //     return;
     //   }
-    //} else {
-    
+    // } else {
+
   }
 
   // Called once the command ends or is interrupted.
@@ -120,5 +123,4 @@ public class DriveToTag extends Command {
   public boolean isFinished() {
     return finished;
   }
-
 }

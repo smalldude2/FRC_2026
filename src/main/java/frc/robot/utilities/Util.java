@@ -6,8 +6,8 @@ import java.util.Date;
 import java.util.TimeZone;
 
 public class Util {
-    
-    public static void logf(String pattern, Object... arguments) {
+
+  public static void logf(String pattern, Object... arguments) {
     try {
       DateFormat dateFormat = new SimpleDateFormat("HH:mm:ss-SSS ");
       dateFormat.setTimeZone(TimeZone.getTimeZone("America/New_York"));

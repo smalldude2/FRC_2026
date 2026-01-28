@@ -2,8 +2,6 @@ package frc.robot.commands;
 
 import static frc.robot.utilities.Util.logf;
 
-import java.util.Optional;
-
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -15,18 +13,20 @@ import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.Drive.SwerveSubsystem;
+import java.util.Optional;
 
 public class ShowAllTags extends Command {
   /** Creates a new ReplaceMeCommand. */
   int tag = 1; // Starting tag
+
   int count; // Used to delay so user can see the updated tag
   AprilTagFieldLayout fieldLayout;
 
-  StructPublisher<Pose2d> publisher = NetworkTableInstance.getDefault()
-      .getStructTopic("MyPose", Pose2d.struct).publish();
+  StructPublisher<Pose2d> publisher =
+      NetworkTableInstance.getDefault().getStructTopic("MyPose", Pose2d.struct).publish();
 
-  StructArrayPublisher<Pose2d> arrayPublisher = NetworkTableInstance.getDefault()
-      .getStructArrayTopic("MyPoseArray", Pose2d.struct).publish();
+  StructArrayPublisher<Pose2d> arrayPublisher =
+      NetworkTableInstance.getDefault().getStructArrayTopic("MyPoseArray", Pose2d.struct).publish();
 
   // tag -- > 0 drive to that tag,
   // 0 - drive to visible tag,
@@ -35,8 +35,10 @@ public class ShowAllTags extends Command {
     addRequirements(swerve);
     try {
       // Load the default field layout (2025 FRC field)
-      fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeAndyMark); // Or kDefaultField for the
-                                                                                          // current season
+      fieldLayout =
+          AprilTagFieldLayout.loadField(
+              AprilTagFields.k2025ReefscapeAndyMark); // Or kDefaultField for the
+      // current season
     } catch (Exception e) {
       // Handle error: e.g., log or use a fallback layout
       fieldLayout = null;
@@ -62,14 +64,15 @@ public class ShowAllTags extends Command {
     Optional<Pose3d> tagPoseOpt = fieldLayout.getTagPose(tag);
     Pose3d tagPose = tagPoseOpt.get();
     Pose2d p2 = tagPose.toPose2d();
-    Transform2d backTransform = new Transform2d(
-        new Translation2d(.7, 0.0), // -0.5m in robot's X, 0 in Y
-        new edu.wpi.first.math.geometry.Rotation2d(Math.PI) // 180 degreeo rotation
-    );
+    Transform2d backTransform =
+        new Transform2d(
+            new Translation2d(.7, 0.0), // -0.5m in robot's X, 0 in Y
+            new edu.wpi.first.math.geometry.Rotation2d(Math.PI) // 180 degreeo rotation
+            );
     Pose2d newPose = p2.transformBy(backTransform);
     publisher.set(newPose);
     logf("Tag %d pose:%s ", tag, newPose.toString());
-    arrayPublisher.set(new Pose2d[] { newPose });
+    arrayPublisher.set(new Pose2d[] {newPose});
     tag++;
   }
 
