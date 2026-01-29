@@ -42,7 +42,7 @@ public class RobotContainer {
   private final PowerHub m_powerHub = new PowerHub();
   // TODO: Verify this works properly.
   // private final VisionSubsystem m_visionSubsystem = new VisionSubsystem();
-  public final VisionV2Subsystem visionV2Subsystem = new VisionV2Subsystem(m_drivebase);
+  //public final VisionV2Subsystem visionV2Subsystem = new VisionV2Subsystem(m_drivebase);
 
   private final SendableChooser<Command> m_autonomousChooser = new SendableChooser<>();
 
@@ -81,15 +81,13 @@ public class RobotContainer {
 
   private void configureAutoChooser() {
     m_autonomousChooser.setDefaultOption(
-        "Run TestAuto Path up then home", getAutonomousCommand("TestAuto", true));
-    // m_autonomousChooser.addOption("Choero All Reefs Path",
-    // getAutonomousCommand("AllReef", false));
+        "Test Auto Path Planner", getAutonomousCommand("TestAuto", true));
+    m_autonomousChooser.addOption("Move up and back Choreo",
+        getAutonomousCommand("MoveUpAndBack", false));
     // m_autonomousChooser.addOption("Path With Command",
     // getAutonomousCommand("PathwithCommand", false));
     m_autonomousChooser.addOption(
-        "Around Reef With Command", getAutonomousCommand("Move Around Reef With Command", false));
-    // m_autonomousChooser.addOption("Move to Tag 18", getAutonomousCommand("Move To
-    // Tag 18", false));
+        "Move To Hub", getAutonomousCommand("MoveToHub", false));
     m_autonomousChooser.addOption("Show All Tags", new ShowAllTags(m_drivebase));
     m_autonomousChooser.addOption("Drive to tag 22", new DriveToTag(m_drivebase, 22));
     m_autonomousChooser.addOption("Drive to nearest tag", new DriveToNearestTag(m_drivebase));
