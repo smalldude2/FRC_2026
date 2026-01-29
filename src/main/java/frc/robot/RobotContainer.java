@@ -32,6 +32,8 @@ import frc.robot.subsystems.Drive.DriveConstants;
 import frc.robot.subsystems.Drive.SwerveSubsystem;
 import frc.robot.subsystems.Power.PowerHub;
 import frc.robot.subsystems.Shooter.ShooterSubsystem;
+import frc.robot.subsystems.Vision.VisionV2Subsystem;
+import frc.robot.subsystems.Vision.VisionSubsystem;
 import swervelib.SwerveInputStream;
 
 public class RobotContainer {
@@ -40,6 +42,7 @@ public class RobotContainer {
   private final PowerHub m_powerHub = new PowerHub();
   // TODO: Verify this works properly.
   // private final VisionSubsystem m_visionSubsystem = new VisionSubsystem();
+  public final VisionV2Subsystem visionV2Subsystem = new VisionV2Subsystem(m_drivebase);
 
   private final SendableChooser<Command> m_autonomousChooser = new SendableChooser<>();
 
