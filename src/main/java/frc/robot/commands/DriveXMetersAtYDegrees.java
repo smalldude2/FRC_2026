@@ -92,9 +92,9 @@ public class DriveXMetersAtYDegrees extends Command {
   @Override
   public void end(boolean interrupted) {
     if (interrupted) {
-      logf("DriveXMetersAt45Degrees interrupted after traveling %.2f meters", dist);
+      logf("DriveXMetersAtYDegrees interrupted after traveling %.2f meters", dist);
     } else {
-      logf("DriveXMetersAt45Degrees completed successfully, dist:%.3f", dist);
+      logf("DriveXMetersAtYDegrees completed successfully, dist:%.3f Angle:%.2f", dist,  swerve.getPose().getRotation().getDegrees());
     }
   }
 }

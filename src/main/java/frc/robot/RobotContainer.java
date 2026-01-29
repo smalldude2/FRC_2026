@@ -172,7 +172,7 @@ public class RobotContainer {
           .onTrue(
               new MyDriveToPose(
                   m_drivebase,
-                  new Pose2d(new Translation2d(2.97, 4.025), Rotation2d.fromDegrees(0))));
+                  new Pose2d(new Translation2d(2.3, 3.8), Rotation2d.fromDegrees(180))));
       m_driverController.povLeft().whileTrue(m_drivebase.driveToDistanceCommand(4, 5));
       m_driverController
           .leftBumper()
