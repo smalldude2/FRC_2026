@@ -19,7 +19,7 @@ public class VisionV2Subsystem extends SubsystemBase {
     // Limelight NetworkTable
     private NetworkTable limelightTable;
 ;
-    private SwerveSubsystem swerveDrive = new SwerveSubsystem(); // Your SwerveDrive class
+    private SwerveSubsystem swerveDrive; // Your SwerveDrive class
     // Robot pose
     private Pose2d robotPose;
 

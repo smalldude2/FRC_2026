@@ -42,7 +42,7 @@ public class RobotContainer {
   private final PowerHub m_powerHub = new PowerHub();
   // TODO: Verify this works properly.
   // private final VisionSubsystem m_visionSubsystem = new VisionSubsystem();
-  //public final VisionV2Subsystem visionV2Subsystem = new VisionV2Subsystem(m_drivebase);
+  public final VisionV2Subsystem visionV2Subsystem = new VisionV2Subsystem(m_drivebase);
 
   private final SendableChooser<Command> m_autonomousChooser = new SendableChooser<>();
 
