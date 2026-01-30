@@ -73,7 +73,7 @@ public class RobotContainer {
   // drivebase.driveFieldOriented(driveAngularVelocity);
 
   public RobotContainer() {
-    // m_shooterSubsystem = new ShooterSubsystem();
+    m_shooterSubsystem = new ShooterSubsystem();
     configureAutoChooser();
     configureBindings();
     m_drivebase.setDefaultCommand(driveFieldOrienteCommand);
@@ -140,8 +140,8 @@ public class RobotContainer {
 
     // m_driverController.y().onTrue(getAutonomousCommand("AllReef", false));
     // povUp move to Tag 18 the back to 1.2,1.2
-
-    if (m_shooterSubsystem == null) {
+boolean shoot = true;
+    if (!shoot) {
       m_driverController
           .povUp()
           .onTrue(
