@@ -30,6 +30,7 @@ import frc.robot.commands.MyDriveToPose;
 import frc.robot.commands.ShowAllTags;
 import frc.robot.subsystems.Drive.DriveConstants;
 import frc.robot.subsystems.Drive.SwerveSubsystem;
+import frc.robot.subsystems.Intake.IntakeSubsystem;
 import frc.robot.subsystems.Power.PowerHub;
 import frc.robot.subsystems.Shooter.ShooterSubsystem;
 import swervelib.SwerveInputStream;
@@ -37,6 +38,7 @@ import swervelib.SwerveInputStream;
 public class RobotContainer {
   private ShooterSubsystem m_shooterSubsystem;
   private final SwerveSubsystem m_drivebase = new SwerveSubsystem();
+  private final IntakeSubsystem intake = new IntakeSubsystem();
   private final PowerHub m_powerHub = new PowerHub();
   // TODO: Verify this works properly.
   // private final VisionSubsystem m_visionSubsystem = new VisionSubsystem();
@@ -173,6 +175,8 @@ public class RobotContainer {
                   m_drivebase,
                   new Pose2d(new Translation2d(2.97, 4.025), Rotation2d.fromDegrees(0))));
       m_driverController.povLeft().whileTrue(m_drivebase.driveToDistanceCommand(4, 5));
+      m_driverController.leftTrigger().whileTrue(intake.cmdIntake()).onFalse(intake.cmdStopSpin());
+      m_driverController.rightTrigger().whileTrue(intake.cmdEject()).onFalse(intake.cmdStopSpin());
       m_driverController
           .leftBumper()
           .whileTrue(
