@@ -85,7 +85,7 @@ public class MyDriveToPose extends Command {
       goalPose = new Pose2d(goalX, goalY, currentPose.getRotation());
     }
     if (tag > 0) {
-      fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeAndyMark);
+      fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
       var tagPoseOpt = fieldLayout.getTagPose(tag);
       Pose2d tagPose = tagPoseOpt.get().toPose2d();
       goalPose =

@@ -33,7 +33,8 @@ import frc.robot.subsystems.Drive.SwerveSubsystem;
 import frc.robot.subsystems.Power.PowerHub;
 import frc.robot.subsystems.Shooter.ShooterSubsystem;
 import frc.robot.subsystems.Vision.VisionV2Subsystem;
-import frc.robot.subsystems.Vision.VisionSubsystem;
+import frc.robot.subsystems.Vision.VisionV3Subsystem;
+import java.util.Optional;
 import swervelib.SwerveInputStream;
 
 public class RobotContainer {
@@ -73,7 +74,7 @@ public class RobotContainer {
   // drivebase.driveFieldOriented(driveAngularVelocity);
 
   public RobotContainer() {
-    m_shooterSubsystem = new ShooterSubsystem();
+    // m_shooterSubsystem = new ShooterSubsystem();
     configureAutoChooser();
     configureBindings();
     m_drivebase.setDefaultCommand(driveFieldOrienteCommand);
@@ -82,12 +83,11 @@ public class RobotContainer {
   private void configureAutoChooser() {
     m_autonomousChooser.setDefaultOption(
         "Test Auto Path Planner", getAutonomousCommand("TestAuto", true));
-    m_autonomousChooser.addOption("Move up and back Choreo",
-        getAutonomousCommand("MoveUpAndBack", false));
+    m_autonomousChooser.addOption(
+        "Move up and back Choreo", getAutonomousCommand("MoveUpAndBack", false));
     // m_autonomousChooser.addOption("Path With Command",
     // getAutonomousCommand("PathwithCommand", false));
-    m_autonomousChooser.addOption(
-        "Move To Hub", getAutonomousCommand("MoveToHub", false));
+    m_autonomousChooser.addOption("Move To Hub", getAutonomousCommand("MoveToHub", false));
     m_autonomousChooser.addOption("Show All Tags", new ShowAllTags(m_drivebase));
     m_autonomousChooser.addOption("Drive to tag 22", new DriveToTag(m_drivebase, 22));
     m_autonomousChooser.addOption("Drive to nearest tag", new DriveToNearestTag(m_drivebase));
@@ -140,7 +140,7 @@ public class RobotContainer {
 
     // m_driverController.y().onTrue(getAutonomousCommand("AllReef", false));
     // povUp move to Tag 18 the back to 1.2,1.2
-boolean shoot = true;
+    boolean shoot = false;
     if (!shoot) {
       m_driverController
           .povUp()
@@ -189,7 +189,8 @@ boolean shoot = true;
                                           new Pose2d(
                                               new Translation2d(1.2, 1.2),
                                               Rotation2d.fromDegrees(0))))
-                                  .andThen(myLogf("Turn to 0 degrees"))))); // Run for 3 seconds;
+                                  .andThen(myLogf("Turn to 0 degrees"))))); // Run for
+
     } else {
       m_driverController.povUp().whileTrue(m_shooterSubsystem.cmdDisableShooter());
       m_driverController.povRight().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedLow());
@@ -232,5 +233,27 @@ boolean shoot = true;
 
   double getDriveXInverted() {
     return -m_driverController.getRightX();
+  }
+
+  private VisionV3Subsystem visionV3 = new VisionV3Subsystem("limelight");
+
+  private Command updateVisionCommand() {
+    return visionV3
+        .run(
+            () -> {
+              final Pose2d currentRobotPose = m_drivebase.getPose();
+              final Optional<VisionV3Subsystem.Measurement> measurement =
+                  visionV3.getMeasurement(currentRobotPose);
+              measurement.ifPresent(
+                  m -> {
+                    m_drivebase
+                        .getSwerveDrive()
+                        .addVisionMeasurement(
+                            m.poseEstimate.pose,
+                            m.poseEstimate.timestampSeconds,
+                            m.standardDeviations);
+                  });
+            })
+        .ignoringDisable(true);
   }
 }

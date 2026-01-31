@@ -39,7 +39,7 @@ public class DriveToTag extends Command {
       // Load the default field layout (2025 FRC field)
       fieldLayout =
           AprilTagFieldLayout.loadField(
-              AprilTagFields.k2025ReefscapeAndyMark); // Or kDefaultField for the
+              AprilTagFields.k2026RebuiltWelded); // Or kDefaultField for the
       // current season
     } catch (Exception e) {
       // Handle error: e.g., log or use a fallback layout

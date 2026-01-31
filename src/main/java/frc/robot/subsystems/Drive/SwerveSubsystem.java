@@ -25,8 +25,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.io.File;
 import java.util.function.Supplier;
 import swervelib.SwerveDrive;
-import swervelib.imu.SwerveIMU;
-import swervelib.parser.SwerveDriveConfiguration;
 import swervelib.parser.SwerveParser;
 
 public class SwerveSubsystem extends SubsystemBase {
@@ -34,7 +32,8 @@ public class SwerveSubsystem extends SubsystemBase {
   File swerveJsonDirectory = new File(Filesystem.getDeployDirectory(), "swerve");
 
   SwerveDrive swerveDrive;
-  // public final SwerveDriveConfiguration swerveDriveConfiguration = new SwerveDriveConfiguration(null, getGyro(), false, null);
+  // public final SwerveDriveConfiguration swerveDriveConfiguration = new
+  // SwerveDriveConfiguration(null, getGyro(), false, null);
   // SwerveDriveTelemetry.verbosity = TelemetryVerbosity.HIGH;
 
   boolean blueAlliance = false;

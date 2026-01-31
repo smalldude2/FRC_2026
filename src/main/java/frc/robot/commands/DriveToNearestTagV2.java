@@ -43,7 +43,7 @@ public class DriveToNearestTagV2 extends Command {
     addRequirements(swerve);
 
     try {
-      fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeAndyMark);
+      fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
     } catch (Exception e) {
       fieldLayout = null;
     }

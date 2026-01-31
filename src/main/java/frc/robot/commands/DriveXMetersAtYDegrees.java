@@ -94,7 +94,9 @@ public class DriveXMetersAtYDegrees extends Command {
     if (interrupted) {
       logf("DriveXMetersAtYDegrees interrupted after traveling %.2f meters", dist);
     } else {
-      logf("DriveXMetersAtYDegrees completed successfully, dist:%.3f Angle:%.2f", dist,  swerve.getPose().getRotation().getDegrees());
+      logf(
+          "DriveXMetersAtYDegrees completed successfully, dist:%.3f Angle:%.2f",
+          dist, swerve.getPose().getRotation().getDegrees());
     }
   }
 }
