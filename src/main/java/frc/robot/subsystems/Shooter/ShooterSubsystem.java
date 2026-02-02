@@ -44,6 +44,8 @@ public class ShooterSubsystem extends SubsystemBase {
   private final double FLYWHEEL_PID_KI = 0.00003;
   private final double FLYWHEEL_PID_KD = 0.01;
 
+  private final boolean FLYWHEEL_FOLLOW_INVERTED = false;
+
   private final AngularVelocity FLYWHEEL_MAX_ANGULAR_VELOCITY = RPM.of(6000);
   private final AngularAcceleration FLYWHEEL_MAX_ANGULAR_ACCELERATION = RPM.per(Second).of(6000);
 
@@ -52,7 +54,7 @@ public class ShooterSubsystem extends SubsystemBase {
   private final SmartMotorControllerConfig flywheelMotorConfig =
       new SmartMotorControllerConfig(this)
           .withFollowers(
-              Pair.of(new SparkMax(FOLLOW_FLYWHEEL_CANBUS_ID, MotorType.kBrushless), false))
+              Pair.of(new SparkMax(FOLLOW_FLYWHEEL_CANBUS_ID, MotorType.kBrushless), FLYWHEEL_FOLLOW_INVERTED))
           .withClosedLoopController(
               FLYWHEEL_PID_KD,
               FLYWHEEL_PID_KI,
