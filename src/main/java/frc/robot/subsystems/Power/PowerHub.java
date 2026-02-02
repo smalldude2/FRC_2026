@@ -21,12 +21,13 @@ public class PowerHub extends SubsystemBase {
     double totalCurrent = pdh.getTotalCurrent();
     SmartDashboard.putNumber("Total Current", totalCurrent);
 
-    // Read and display currents for individual channels (example: channels 0 to 23
-    // for PDH)
+    // Read and display currents for individual channels (example: channels 0 to 23 for PDH)
     // Adjust the channel numbers based on your setup
+
     for (int channel = 0; channel < 24; channel++) {
       double channelCurrent = pdh.getCurrent(channel);
-      SmartDashboard.putNumber("Current Channel " + channel, channelCurrent);
+      // SmartDashboard.putNumber("Current Channel " + channel, channelCurrent);
+      // Commented out above line to reduce SmartDashboard clutter
     }
   }
 }

@@ -32,14 +32,14 @@ import frc.robot.subsystems.Drive.DriveConstants;
 import frc.robot.subsystems.Drive.SwerveSubsystem;
 import frc.robot.subsystems.Power.PowerHub;
 import frc.robot.subsystems.Shooter.ShooterSubsystem;
+import frc.robot.subsystems.Vision.VisionSubsystem;
 import swervelib.SwerveInputStream;
 
 public class RobotContainer {
   private ShooterSubsystem m_shooterSubsystem;
   private final SwerveSubsystem m_drivebase = new SwerveSubsystem();
   private final PowerHub m_powerHub = new PowerHub();
-  // TODO: Verify this works properly.
-  // private final VisionSubsystem m_visionSubsystem = new VisionSubsystem();
+  public final VisionSubsystem VisionSubsystem = new VisionSubsystem(m_drivebase);
 
   private final SendableChooser<Command> m_autonomousChooser = new SendableChooser<>();
 
@@ -78,15 +78,12 @@ public class RobotContainer {
 
   private void configureAutoChooser() {
     m_autonomousChooser.setDefaultOption(
-        "Run TestAuto Path up then home", getAutonomousCommand("TestAuto", true));
-    // m_autonomousChooser.addOption("Choero All Reefs Path",
-    // getAutonomousCommand("AllReef", false));
+        "Test Auto Path Planner", getAutonomousCommand("TestAuto", true));
+    m_autonomousChooser.addOption(
+        "Move up and back Choreo", getAutonomousCommand("MoveUpAndBack", false));
     // m_autonomousChooser.addOption("Path With Command",
     // getAutonomousCommand("PathwithCommand", false));
-    m_autonomousChooser.addOption(
-        "Around Reef With Command", getAutonomousCommand("Move Around Reef With Command", false));
-    // m_autonomousChooser.addOption("Move to Tag 18", getAutonomousCommand("Move To
-    // Tag 18", false));
+    m_autonomousChooser.addOption("Move To Hub", getAutonomousCommand("MoveToHub", false));
     m_autonomousChooser.addOption("Show All Tags", new ShowAllTags(m_drivebase));
     m_autonomousChooser.addOption("Drive to tag 22", new DriveToTag(m_drivebase, 22));
     m_autonomousChooser.addOption("Drive to nearest tag", new DriveToNearestTag(m_drivebase));
@@ -139,8 +136,8 @@ public class RobotContainer {
 
     // m_driverController.y().onTrue(getAutonomousCommand("AllReef", false));
     // povUp move to Tag 18 the back to 1.2,1.2
-
-    if (m_shooterSubsystem == null) {
+    boolean shoot = false;
+    if (!shoot) {
       m_driverController
           .povUp()
           .onTrue(
@@ -171,7 +168,7 @@ public class RobotContainer {
           .onTrue(
               new MyDriveToPose(
                   m_drivebase,
-                  new Pose2d(new Translation2d(2.97, 4.025), Rotation2d.fromDegrees(0))));
+                  new Pose2d(new Translation2d(2.3, 3.8), Rotation2d.fromDegrees(180))));
       m_driverController.povLeft().whileTrue(m_drivebase.driveToDistanceCommand(4, 5));
       m_driverController
           .leftBumper()
@@ -188,7 +185,8 @@ public class RobotContainer {
                                           new Pose2d(
                                               new Translation2d(1.2, 1.2),
                                               Rotation2d.fromDegrees(0))))
-                                  .andThen(myLogf("Turn to 0 degrees"))))); // Run for 3 seconds;
+                                  .andThen(myLogf("Turn to 0 degrees"))))); // Run for
+
     } else {
       m_driverController.povUp().whileTrue(m_shooterSubsystem.cmdDisableShooter());
       m_driverController.povRight().whileTrue(m_shooterSubsystem.cmdSetShooterSpeedLow());
@@ -232,4 +230,27 @@ public class RobotContainer {
   double getDriveXInverted() {
     return -m_driverController.getRightX();
   }
+
+  //   private Command updateVisionCommand() {
+  //     return visionV3
+  //         .run(
+  //             () -> {
+  //               final Pose2d currentRobotPose = m_drivebase.getPose();
+  //               final Optional<VisionV3Subsystem.Measurement> measurement =
+  //                   visionV3.getMeasurement(currentRobotPose);
+  //               measurement.ifPresent(
+  //                   m -> {
+  //                     m_drivebase
+  //                         .getSwerveDrive()
+  //                         .addVisionMeasurement(
+  //                             m.poseEstimate.pose,
+  //                             m.poseEstimate.timestampSeconds,
+  //                             m.standardDeviations);
+  //                   });
+  //             })
+  //         .ignoringDisable(true);
+  //   }
+
+  // Commented out the above because it may need to be restructured to fit the final
+  // VisionSubsystem, but it doesn't need to be used for now
 }

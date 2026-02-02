@@ -32,6 +32,8 @@ public class SwerveSubsystem extends SubsystemBase {
   File swerveJsonDirectory = new File(Filesystem.getDeployDirectory(), "swerve");
 
   SwerveDrive swerveDrive;
+  // public final SwerveDriveConfiguration swerveDriveConfiguration = new
+  // SwerveDriveConfiguration(null, getGyro(), false, null);
   // SwerveDriveTelemetry.verbosity = TelemetryVerbosity.HIGH;
 
   boolean blueAlliance = false;
@@ -92,6 +94,10 @@ public class SwerveSubsystem extends SubsystemBase {
   public SwerveDrive getSwerveDrive() {
     return swerveDrive;
   }
+
+  // public SwerveIMU getGyro() {
+  //   return swerveDriveConfiguration.imu;
+  // }
 
   /**
    * Gets the current pose (position and rotation) of the robot, as reported by odometry.

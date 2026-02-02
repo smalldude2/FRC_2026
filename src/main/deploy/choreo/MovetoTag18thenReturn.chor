@@ -1,5 +1,5 @@
 {
- "name":"Move to Tag 18 then Return",
+ "name":"MovetoTag18thenReturn",
  "version":2,
  "type":"Swerve",
  "variables":{
