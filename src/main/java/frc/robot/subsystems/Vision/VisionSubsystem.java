@@ -19,7 +19,7 @@ import frc.robot.utilities.LimelightHelpers;
 import java.util.Optional;
 
 /** FRC robot code to interface with Limelight and display pose data. */
-public class VisionV2Subsystem extends SubsystemBase {
+public class VisionSubsystem extends SubsystemBase {
   // Limelight NetworkTable
   private NetworkTable limelightTable;
   ;
@@ -33,7 +33,7 @@ public class VisionV2Subsystem extends SubsystemBase {
   StructPublisher<Pose2d> publisher =
       NetworkTableInstance.getDefault().getStructTopic("MyVision", Pose2d.struct).publish();
 
-  public VisionV2Subsystem(SwerveSubsystem swerveDrive) {
+  public VisionSubsystem(SwerveSubsystem swerveDrive) {
     this.swerveDrive = swerveDrive;
     // Initialize connection to Limelight's NetworkTable
     limelightTable = NetworkTableInstance.getDefault().getTable("limelight");

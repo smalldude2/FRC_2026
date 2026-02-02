@@ -33,7 +33,6 @@ import frc.robot.subsystems.Drive.SwerveSubsystem;
 import frc.robot.subsystems.Power.PowerHub;
 import frc.robot.subsystems.Shooter.ShooterSubsystem;
 import frc.robot.subsystems.Vision.VisionSubsystem;
-import java.util.Optional;
 import swervelib.SwerveInputStream;
 
 public class RobotContainer {
@@ -232,25 +231,26 @@ public class RobotContainer {
     return -m_driverController.getRightX();
   }
 
-  private VisionV3Subsystem visionV3 = new VisionV3Subsystem("limelight");
+  //   private Command updateVisionCommand() {
+  //     return visionV3
+  //         .run(
+  //             () -> {
+  //               final Pose2d currentRobotPose = m_drivebase.getPose();
+  //               final Optional<VisionV3Subsystem.Measurement> measurement =
+  //                   visionV3.getMeasurement(currentRobotPose);
+  //               measurement.ifPresent(
+  //                   m -> {
+  //                     m_drivebase
+  //                         .getSwerveDrive()
+  //                         .addVisionMeasurement(
+  //                             m.poseEstimate.pose,
+  //                             m.poseEstimate.timestampSeconds,
+  //                             m.standardDeviations);
+  //                   });
+  //             })
+  //         .ignoringDisable(true);
+  //   }
 
-  private Command updateVisionCommand() {
-    return visionV3
-        .run(
-            () -> {
-              final Pose2d currentRobotPose = m_drivebase.getPose();
-              final Optional<VisionV3Subsystem.Measurement> measurement =
-                  visionV3.getMeasurement(currentRobotPose);
-              measurement.ifPresent(
-                  m -> {
-                    m_drivebase
-                        .getSwerveDrive()
-                        .addVisionMeasurement(
-                            m.poseEstimate.pose,
-                            m.poseEstimate.timestampSeconds,
-                            m.standardDeviations);
-                  });
-            })
-        .ignoringDisable(true);
-  }
+  // Commented out the above because it may need to be restructured to fit the final
+  // VisionSubsystem, but it doesn't need to be used for now
 }

@@ -54,7 +54,9 @@ public class ShooterSubsystem extends SubsystemBase {
   private final SmartMotorControllerConfig flywheelMotorConfig =
       new SmartMotorControllerConfig(this)
           .withFollowers(
-              Pair.of(new SparkMax(FOLLOW_FLYWHEEL_CANBUS_ID, MotorType.kBrushless), FLYWHEEL_FOLLOW_INVERTED))
+              Pair.of(
+                  new SparkMax(FOLLOW_FLYWHEEL_CANBUS_ID, MotorType.kBrushless),
+                  FLYWHEEL_FOLLOW_INVERTED))
           .withClosedLoopController(
               FLYWHEEL_PID_KD,
               FLYWHEEL_PID_KI,
