@@ -1,98 +1,117 @@
 package frc.robot.subsystems.Vision;
 
+import static frc.robot.utilities.Util.logf;
+
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
+import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructPublisher;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Robot;
+import frc.robot.subsystems.Drive.SwerveSubsystem;
 import frc.robot.utilities.LimelightHelpers;
-import frc.robot.utilities.Util;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
-public class VisionSubsystem extends SubsystemBase {
+/** FRC robot code to interface with Limelight and display pose data. */
+public class VisionV2Subsystem extends SubsystemBase {
+  // Limelight NetworkTable
+  private NetworkTable limelightTable;
+  ;
+  private SwerveSubsystem swerveDrive; // Your SwerveDrive class
+  // Robot pose
+  private Pose2d robotPose;
+  private LimelightHelpers ll;
+  AprilTagFieldLayout fieldLayout;
+  double testYaw = 0;
 
-  // default name of empty string gets the first-enumerated camera from NT
-  private final String VISION_LIMELIGHT_NAME = "";
-  private final Field2d m_field = new Field2d();
+  StructPublisher<Pose2d> publisher =
+      NetworkTableInstance.getDefault().getStructTopic("MyVision", Pose2d.struct).publish();
 
-  // TODO: figure out how to allow limelight variables to be used outside subsystem without making
-  // public
-  // limelight1 represents a string identifier used to lookup the limelight data via Limelight
-  // helper functions.
-  private String m_limelightRef = VISION_LIMELIGHT_NAME;
+  public VisionV2Subsystem(SwerveSubsystem swerveDrive) {
+    this.swerveDrive = swerveDrive;
+    // Initialize connection to Limelight's NetworkTable
+    limelightTable = NetworkTableInstance.getDefault().getTable("limelight");
+    // Initialize pose object
+    robotPose = new Pose2d();
 
-  public VisionSubsystem() {
-    setupSmartDashboard();
-  }
-
-  public VisionSubsystem(String limelight1) {
-    this.m_limelightRef = limelight1;
-    setupSmartDashboard();
-  }
-
-  private void setupSmartDashboard() {
-    SmartDashboard.putData("Field", m_field);
+    try {
+      // Load the default field layout (2025 FRC field)
+      fieldLayout =
+          AprilTagFieldLayout.loadField(
+              AprilTagFields.k2026RebuiltWelded); // Or kDefaultField for the
+      // current season
+    } catch (Exception e) {
+      // Handle error: e.g., log or use a fallback layout
+      fieldLayout = null;
+    }
+    LimelightHelpers.SetIMUMode("limelight", 4);
   }
 
   @Override
   public void periodic() {
-    // update the field representation on the dashboard
-    updateSmartDashboard(m_field);
-  }
+    // Retrieve pose data from Limelight (botpose_wpiblue or botpose_wpired)
+    double[] poseArray =
+        limelightTable.getEntry("botpose_orb_wpiblue").getDoubleArray(new double[6]);
 
-  @Override
-  public void simulationPeriodic() {
-    updateSmartDashboard(m_field);
-  }
+    // Check if valid pose data is received
+    if (poseArray.length >= 6) {
+      double x = poseArray[0]; // X position in meters
+      double y = poseArray[1]; // Y position in meters
+      double yaw = poseArray[5]; // Yaw in degrees
+      double valid = limelightTable.getEntry("tv").getDouble(0);
 
-  /**
-   * Get the current robot pose on the field. This considers which alliance the robot is assigned to
-   * according to DriverStation.getAlliance.
-   *
-   * @throws UnknownAllianceError when Alliance is unknown
-   * @return Optional<Pose2d> of the robot's position relative to the field
-   */
-  public Optional<Pose2d> getMaybeRobotPose() throws UnknownAllianceError {
-    Optional<DriverStation.Alliance> maybeAlliance = DriverStation.getAlliance();
-    try {
-      switch (maybeAlliance.get()) {
-        case Blue:
-          return Optional.of(LimelightHelpers.getBotPose2d_wpiBlue(VISION_LIMELIGHT_NAME));
-        case Red:
-          return Optional.of(LimelightHelpers.getBotPose2d_wpiRed(VISION_LIMELIGHT_NAME));
-        default:
-          return Optional.empty();
+      LimelightHelpers.SetRobotOrientation("limelight", testYaw, 0, 0, 0, 0, 0);
+
+      if (Robot.count % 100 == 0 && valid == 1.0) {
+        int tag = (int) limelightTable.getEntry("tid").getDouble(0);
+        Optional<Pose3d> tagPoseOpt = fieldLayout.getTagPose(tag);
+        Pose3d tagPose = tagPoseOpt.get();
+        Pose2d p2 = tagPose.toPose2d();
+        testYaw += 10;
+        if (testYaw > 260) testYaw = 0;
+        logf(
+            "LimeLight tag:%d Pose x:%.3f y:%.3f angle:%.3f delta x:%.3f y:%.3f angle:%.2f testYaw:%.2f",
+            tag, x, y, yaw, x - p2.getX(), y - p2.getY(), p2.getRotation().getDegrees(), testYaw);
       }
-    } catch (NoSuchElementException e) {
-      throw new UnknownAllianceError();
-    }
-  }
 
-  public void updateSmartDashboard(Field2d m_field) {
-    try {
-      m_field.setRobotPose(getMaybeRobotPose().get());
-    } catch (Exception e) {
-      if (getCycleCount() % 20 == 0) {
-        Util.logf("updating smartdashboard: %s\n", e.getMessage());
+      if (valid < 1.0) {
+        // No valid target
+        SmartDashboard.putString("Robot Pose", "No valid target");
+        return;
       }
+
+      // Create Pose2d object
+      robotPose = new Pose2d(x, y, Rotation2d.fromDegrees(yaw));
+
+      // Display pose data on SmartDashboard
+      SmartDashboard.putNumber("Pose X (meters)", robotPose.getX());
+      SmartDashboard.putNumber("Pose Y (meters)", robotPose.getY());
+      SmartDashboard.putNumber("Pose Rotation (degrees)", robotPose.getRotation().getDegrees());
+      SmartDashboard.putString("Robot Pose", robotPose.toString());
+
+      // Get the timestamp of the measurement from the Limelight (latency)
+      // 'tstamp' is the pipeline latency plus capture latency
+      double latencySeconds = limelightTable.getEntry("tstamp").getDouble(0.0) / 1000.0;
+      double currentTime = Timer.getFPGATimestamp();
+      double imageCaptureTime = currentTime - latencySeconds;
+
+      // Add the vision measurement to the SwerveDrive pose estimator
+      // You can optionally tune standard deviations here; see YAGSL docs for "Tuning
+      // out Drift"
+      swerveDrive.getSwerveDrive().addVisionMeasurement(robotPose, imageCaptureTime);
+      SmartDashboard.putNumberArray("LimelightBotPose", poseArray);
+
+      publisher.set(robotPose);
+
+    } else {
+      // Display error if no valid pose data
+      SmartDashboard.putString("Robot Pose", "No valid pose data");
     }
-  }
-
-  public class UnknownAllianceError extends Exception {
-    UnknownAllianceError() {
-      super("alliance is unknown to DriverStation");
-    }
-  }
-
-  // Used to reduce noisy logs
-  private int _cycleCount = 0;
-
-  private int getCycleCount() {
-    if (_cycleCount > 32767) {
-      _cycleCount = 0;
-    }
-
-    return _cycleCount++;
   }
 }
