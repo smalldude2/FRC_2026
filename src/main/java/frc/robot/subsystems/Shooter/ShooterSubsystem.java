@@ -30,9 +30,9 @@ import yams.motorcontrollers.local.SparkWrapper;
 public class ShooterSubsystem extends SubsystemBase {
   private final String SYSTEM_NAME = "FlywheelShooter";
 
-  private final AngularVelocity SPEED_LOW = RPM.of(500);
-  private final AngularVelocity SPEED_MID = RPM.of(1000);
-  private final AngularVelocity SPEED_HIGH = RPM.of(4000);
+  private final AngularVelocity SPEED_LOW = RPM.of(-500);
+  private final AngularVelocity SPEED_MID = RPM.of(-1000);
+  private final AngularVelocity SPEED_HIGH = RPM.of(-4000);
 
   private final int FLYWHEEL_CANBUS_ID = 9;
   private final int FOLLOW_FLYWHEEL_CANBUS_ID = 10;
@@ -44,7 +44,7 @@ public class ShooterSubsystem extends SubsystemBase {
   private final double FLYWHEEL_PID_KI = 0.00003;
   private final double FLYWHEEL_PID_KD = 0.01;
 
-  private final boolean FLYWHEEL_FOLLOW_INVERTED = false;
+  private final boolean FLYWHEEL_FOLLOW_INVERTED = true;
 
   private final AngularVelocity FLYWHEEL_MAX_ANGULAR_VELOCITY = RPM.of(6000);
   private final AngularAcceleration FLYWHEEL_MAX_ANGULAR_ACCELERATION = RPM.per(Second).of(6000);
