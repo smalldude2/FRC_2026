@@ -51,7 +51,7 @@ public class RobotContainer {
               m_drivebase.getSwerveDrive(),
               () -> m_driverController.getLeftY() * -1,
               () -> m_driverController.getLeftX() * -1)
-          .withControllerRotationAxis(this::getDriveXInverted)
+          .withControllerRotationAxis(m_driverController::getRightX)
           .deadband(DriveConstants.DEADBAND)
           .scaleTranslation(0.8)
           .allianceRelativeControl(true);
@@ -59,10 +59,10 @@ public class RobotContainer {
   SwerveInputStream driveDirectAngle =
       driveAngularVelocity
           .copy()
-          .withControllerHeadingAxis(this::getDriveXInverted, m_driverController::getRightY)
+          .withControllerHeadingAxis(m_driverController::getRightX, m_driverController::getRightY)
           .headingWhile(true);
 
-  Command driveFieldOrienteCommand = m_drivebase.driveFieldOriented(driveDirectAngle);
+  Command driveFieldOrienteCommand = m_drivebase.driveFieldOriented(driveAngularVelocity);
 
   // Command driveFieldOrientedDirectAngle =
   // drivebase.driveFieldOriented(driveDirectAngle);
@@ -70,7 +70,7 @@ public class RobotContainer {
   // drivebase.driveFieldOriented(driveAngularVelocity);
 
   public RobotContainer() {
-    // m_shooterSubsystem = new ShooterSubsystem();
+    m_shooterSubsystem = new ShooterSubsystem();
     configureAutoChooser();
     configureBindings();
     m_drivebase.setDefaultCommand(driveFieldOrienteCommand);
@@ -136,7 +136,7 @@ public class RobotContainer {
 
     // m_driverController.y().onTrue(getAutonomousCommand("AllReef", false));
     // povUp move to Tag 18 the back to 1.2,1.2
-    boolean shoot = false;
+    boolean shoot = true;
     if (!shoot) {
       m_driverController
           .povUp()
