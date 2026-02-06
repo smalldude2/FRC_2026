@@ -37,7 +37,8 @@ public class ShooterSubsystem extends SubsystemBase {
   private final int FLYWHEEL_CANBUS_ID = 9;
   private final int FOLLOW_FLYWHEEL_CANBUS_ID = 10;
 
-  // Gearbox reduction stages are temporarily 1:1 until the gearbox is implemented.
+  // Gearbox reduction stages are temporarily 1:1 until the gearbox is
+  // implemented.
   private final double FLYWHEEL_GEAR_RATIO = 1;
 
   private final double FLYWHEEL_PID_KP = 1;
@@ -87,6 +88,7 @@ public class ShooterSubsystem extends SubsystemBase {
           .withTelemetry("ShooterMech", TelemetryVerbosity.HIGH);
 
   private final FlyWheel flywheelMechanism = new FlyWheel(flywheelMechanismConfig);
+  private boolean flapDown = true;
 
   public ShooterSubsystem() {
     setName(SYSTEM_NAME);
@@ -141,5 +143,21 @@ public class ShooterSubsystem extends SubsystemBase {
 
   private void updateSmartDashboard() {
     SmartDashboard.putNumber(getName() + " Velocity(s)", flywheelMechanism.getSpeed().in(RPM));
+  }
+
+  public void flapUp() {
+    flapDown = false;
+  }
+
+  public void flapDown() {
+    flapDown = true;
+  }
+
+  public void toggleFlap() {
+    if (flapDown) {
+      flapUp();
+    } else {
+      flapDown();
+    }
   }
 }
