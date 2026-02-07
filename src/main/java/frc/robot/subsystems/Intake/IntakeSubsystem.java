@@ -207,7 +207,7 @@ public class IntakeSubsystem extends SubsystemBase {
     return Commands.run(() -> intakeIn());
   }
 
-    public Command cmdIntakeOut() {
+  public Command cmdIntakeOut() {
     return Commands.run(() -> intakeOut());
   }
 

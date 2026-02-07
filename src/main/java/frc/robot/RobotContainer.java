@@ -4,7 +4,6 @@
 
 package frc.robot;
 
-import static edu.wpi.first.units.Units.Degrees;
 import static frc.robot.utilities.Util.logf;
 
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -138,13 +137,13 @@ public class RobotContainer {
 
     m_driverController.b().whileTrue(Commands.runOnce(m_drivebase::lock, m_drivebase).repeatedly());
 
-    
     m_driverController.rightTrigger().whileTrue(intake.cmdIntake()).onFalse(intake.cmdStopSpin());
-    m_driverController.leftTrigger().whileTrue(intake.cmdEject()).onFalse(intake.cmdStopSpin());  
+    m_driverController.leftTrigger().whileTrue(intake.cmdEject()).onFalse(intake.cmdStopSpin());
 
     // m_driverController.x().whileTrue(intake.cmdTilt(Degrees.of(45)));
     // m_driverController.y().whileTrue(intake.cmdZero());
-    // SetAngle was not working and the motor kept oscillating, so I commented out the above two lines
+    // SetAngle was not working and the motor kept oscillating, so I commented out the above two
+    // lines
     // It can still be tested later on
   }
 
