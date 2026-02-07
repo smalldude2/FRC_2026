@@ -46,21 +46,22 @@ public class IntakeSubsystem extends SubsystemBase {
   private final double homingSpeed = -.2;
   private final double TEST_ROTATIONS = 1.0;
 
-  private final double TILT_PID_KP = .5;
-  private final double TILT_PID_KD = 0;
+  private final double TILT_PID_KP = 10;
+  private final double TILT_PID_KD = 5;
   private final double TILT_PID_KI = 0;
+  // PID values are high because the motor's gear ratio is 100
 
   private final double SPIN_PID_KP = 0;
   private final double SPIN_PID_KI = 0;
   private final double SPIN_PID_KD = 0;
 
-  private final double TILT_GEAR_RATIO = 40;
+  private final double TILT_GEAR_RATIO = 100;
   private final double SPIN_GEAR_RATIO = 4.0;
 
   private final int TILT_MOTOR_CANBUS_ID = 32;
   private final int SPIN_MOTOR_CANBUS_ID = 31; // change later
 
-  private final boolean TILT_MOTOR_INVERTED = true;
+  private final boolean TILT_MOTOR_INVERTED = false;
   private final boolean SPIN_MOTOR_INVERTED = false;
 
   private final AngularVelocity TILT_MAX_ANGULAR_VELOCITY = RPM.of(6000);
@@ -168,7 +169,7 @@ public class IntakeSubsystem extends SubsystemBase {
     state = State.HOMING;
   }
 
-  public void intakeOff() {
+  public void turnTiltOff() {
     Util.logf("intake off");
     tiltMotor.set(0);
   }
@@ -190,21 +191,32 @@ public class IntakeSubsystem extends SubsystemBase {
     return spinMechanism.set(0);
   }
 
-  public Command cmdTilt(Angle angle) {
-    return tiltMechanism.setAngle(angle);
+  // public Command cmdTilt(Angle angle) {
+  //   return tiltMechanism.setAngle(angle);
+  // }
+
+  // public Command cmdZero() {
+  //   Util.logf("cmdZero");
+  //   return tiltMechanism.setAngle(INTAKE_ZERO_ANGLE);
+  // }
+
+  // SetAngle was giving errors and the motor kept oscillating
+  // Needs to be retested to be fixed so the above two methods are commented out
+
+  public Command cmdIntakeIn() {
+    return Commands.run(() -> intakeIn());
   }
 
-  public Command cmdTiltV2(double rotations) {
-    return Commands.run(() -> setPosition(rotations));
+    public Command cmdIntakeOut() {
+    return Commands.run(() -> intakeOut());
+  }
+
+  public Command cmdStopTilt() {
+    return Commands.run(() -> turnTiltOff());
   }
 
   public Command resetEncoder() {
     return Commands.run(() -> encoder.setPosition(0));
-  }
-
-  public Command cmdZero() {
-    Util.logf("cmdZero");
-    return tiltMechanism.setAngle(INTAKE_ZERO_ANGLE);
   }
 
   @Override

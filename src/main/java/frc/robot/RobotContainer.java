@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Degrees;
 import static frc.robot.utilities.Util.logf;
 
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -76,9 +77,10 @@ public class RobotContainer {
   // drivebase.driveFieldOriented(driveAngularVelocity);
 
   public RobotContainer() {
-    m_shooterSubsystem = new ShooterSubsystem();
+    // m_shooterSubsystem = new ShooterSubsystem();
     configureAutoChooser();
     driverBindings();
+    operatorBindings();
     m_drivebase.setDefaultCommand(driveFieldOrienteCommand);
   }
 
@@ -135,6 +137,15 @@ public class RobotContainer {
         .onTrue((Commands.runOnce(m_drivebase::zeroGyro)).andThen(myLogf("Reset Gyro")));
 
     m_driverController.b().whileTrue(Commands.runOnce(m_drivebase::lock, m_drivebase).repeatedly());
+
+    
+    m_driverController.rightTrigger().whileTrue(intake.cmdIntake()).onFalse(intake.cmdStopSpin());
+    m_driverController.leftTrigger().whileTrue(intake.cmdEject()).onFalse(intake.cmdStopSpin());  
+
+    // m_driverController.x().whileTrue(intake.cmdTilt(Degrees.of(45)));
+    // m_driverController.y().whileTrue(intake.cmdZero());
+    // SetAngle was not working and the motor kept oscillating, so I commented out the above two lines
+    // It can still be tested later on
   }
 
   /*
@@ -157,12 +168,15 @@ public class RobotContainer {
    */
 
   private void operatorBindings() {
-    m_operatorController.button(1).onTrue(m_shooterSubsystem.cmdSetShooterSpeedHigh());
-    m_operatorController.button(2).onTrue(m_shooterSubsystem.cmdSetShooterSpeedLow());
-    m_operatorController.button(3).onTrue(m_shooterSubsystem.cmdDisableShooter());
-    m_operatorController
-        .button(4)
-        .onTrue(new InstantCommand(() -> m_shooterSubsystem.toggleFlap()));
+    // m_operatorController.button(1).onTrue(m_shooterSubsystem.cmdSetShooterSpeedHigh());
+    // m_operatorController.button(2).onTrue(m_shooterSubsystem.cmdSetShooterSpeedLow());
+    // m_operatorController.button(3).onTrue(m_shooterSubsystem.cmdDisableShooter());
+    // m_operatorController
+    //     .button(4)
+    //     .onTrue(new InstantCommand(() -> m_shooterSubsystem.toggleFlap()));
+
+    m_operatorController.button(5).whileTrue(intake.cmdIntakeIn());
+    m_operatorController.button(6).whileTrue(intake.cmdIntakeOut());
 
     m_operatorController.button(7).whileTrue(intake.cmdIntake()).onFalse(intake.cmdStopSpin());
     m_operatorController.button(8).whileTrue(intake.cmdEject()).onFalse(intake.cmdStopSpin());
@@ -175,7 +189,7 @@ public class RobotContainer {
         .button(16)
         .onTrue(
             new PrintCommand("Turn off all motors")
-                .andThen(m_shooterSubsystem.cmdDisableShooter())
+                // .andThen(m_shooterSubsystem.cmdDisableShooter())
                 .andThen(intake.cmdStopSpin()));
   }
 
